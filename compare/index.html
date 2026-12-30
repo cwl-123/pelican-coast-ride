@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>鹈鹕骑车 · 五款网页盲测</title>
+<title>鹈鹕骑车 · 六款网页盲测</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:#fffdf5;color:#123738;font:15px/1.4 system-ui,sans-serif}
@@ -39,7 +39,7 @@ h2{margin:0 0 18px;font-size:22px}dialog button{width:100%}
 <iframe title="骑行作品" allowfullscreen></iframe>
 <dialog aria-labelledby="headline"><h2 id="headline"></h2><div id="results"></div><button class="primary" id="back">返回看作品</button></dialog>
 <script>
-const works=[['b','GLM-5.4'],['c','GPT-6.3 Astra'],['d','Kimi K3.1 Pro'],['e','DeepSeek V4.1 Flash'],['f','Kimi K3.2 Flash']];
+const works=[['b','GLM-5.4'],['c','GPT-6.3 Astra'],['d','Kimi K3.1 Pro'],['e','DeepSeek V4.1 Flash'],['f','Kimi K3.2 Flash'],['g','Gemini Neon']];
 const get=s=>document.querySelector(s), nav=get('nav'), view=get('iframe'), pick=get('#pick'), reveal=get('#reveal'), dialog=get('dialog');
 let current=-1, favorite=-1;
 const number=i=>String(i+1).padStart(2,'0');
