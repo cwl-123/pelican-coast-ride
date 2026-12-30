@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>鹈鹕骑自行车</title>
+<style>
+  :root {
+    --paper: #f4ecdd;
+    --paper-2: #e9dfcb;
+    --ink: #223a3e;
+    --ink-soft: #5b6f6f;
+    --accent: #e86f3a;
+    --teal: #2f6b66;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "Songti SC", "Noto Serif SC", "Source Han Serif SC", Georgia, serif;
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 28px 6px;
+    max-width: 1200px;
+    width: 100%;
+    margin: 0 auto;
+  }
+  h1 {
+    font-size: clamp(18px, 2.2vw, 26px);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    margin: 0;
+  }
+  header small {
+    font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+  .scene {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    padding: 0 12px;
+  }
+  .scene svg {
+    display: block;
+    width: 100%;
+    max-width: 1200px;
+    height: 100%;
+    max-height: calc(100dvh - 150px);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    flex-wrap: wrap;
+    padding: 10px 20px calc(14px + env(safe-area-inset-bottom));
+    font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif;
+    font-size: 13px;
+    color: var(--ink);
+  }
+  .bar label { display: flex; align-items: center; gap: 10px; letter-spacing: 0.06em; }
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 150px;
+    height: 2px;
+    background: var(--ink);
+    outline: none;
+    margin: 0;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    cursor: pointer;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    cursor: pointer;
+  }
+  button {
+    font: inherit;
+    letter-spacing: 0.1em;
+    color: var(--ink);
+    background: transparent;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+    padding: 6px 16px;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+  button:hover { background: var(--ink); color: var(--paper); }
+  .readout {
+    min-width: 5.5em;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-soft);
+  }
+  #err { position: absolute; left: -9999px; }
+  @media (max-width: 520px) {
+    header { padding: 14px 16px 4px; }
+    .bar { gap: 12px; font-size: 12px; padding-top: 6px; }
+    input[type="range"] { width: 110px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>鹈鹕骑自行车</h1>
+  <small>海边公路 · 黄昏 · 循环动画</small>
+</header>
+
+<div class="scene">
+<svg id="stage" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid meet" role="img" aria-label="一只鹈鹕在海边公路上骑自行车">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4ecdd"/>
+      <stop offset="0.7" stop-color="#f6dcbd"/>
+      <stop offset="1" stop-color="#f3cfae"/>
+    </linearGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.16"/></feComponentTransfer>
+    </filter>
+    <clipPath id="frame"><rect x="0" y="0" width="1200" height="700"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <!-- 天空与太阳 -->
+    <rect x="0" y="0" width="1200" height="420" fill="url(#sky)"/>
+    <circle cx="880" cy="215" r="92" fill="#f2b84b" opacity="0.18"/>
+    <circle cx="880" cy="215" r="62" fill="#f2b84b"/>
+
+    <!-- 云（慢速漂移） -->
+    <g id="cloudsScroll"><g id="clouds" fill="#fbf6ea" opacity="0.9">
+      <path d="M120 120 q18 -34 56 -28 q14 -30 52 -22 q40 -8 54 24 q36 2 34 30 q-2 18 -28 18 l-150 0 q-22 -2 -18 -22z"/>
+      <path d="M620 70 q14 -26 44 -22 q12 -22 40 -16 q30 -6 40 18 q28 2 26 24 q-2 14 -22 14 l-116 0 q-16 -2 -12 -18z"/>
+      <path d="M1040 150 q12 -22 38 -18 q10 -18 34 -12 q26 -4 34 14 q22 2 20 18 q-2 12 -18 12 l-98 0 q-14 -2 -10 -14z"/>
+    </g><use href="#clouds" x="1200"/></g>
+
+    <!-- 海 -->
+    <rect x="0" y="330" width="1200" height="100" fill="#6fa8a2"/>
+    <g id="sail" fill="#fbf6ea" stroke="#223a3e" stroke-width="2" stroke-linejoin="round">
+      <path d="M0 0 l-16 0 l4 -6 l10 0 z"/>
+      <path d="M-6 -6 l0 -30 l16 30 z" fill="#f4ecdd"/>
+    </g>
+    <g stroke="#f4ecdd" stroke-width="2" opacity="0.5" stroke-linecap="round">
+      <path d="M80 372 h60"/><path d="M260 395 h44"/><path d="M520 360 h70"/><path d="M760 398 h50"/><path d="M1000 380 h64"/>
+    </g>
+
+    <!-- 远处岬角 -->
+    <g id="hillsScroll"><g id="hills" fill="#8fb8b0">
+      <path d="M-200 330 q160 -70 330 -8 q90 -50 220 -4 l0 12 l-550 0z"/>
+      <path d="M700 330 q120 -46 260 -10 q130 -60 260 -2 l0 12 l-520 0z"/>
+    </g><use href="#hills" x="1200"/></g>
+
+    <!-- 中景：路旁的松树 -->
+    <g id="trees"></g>
+
+    <!-- 草地与公路 -->
+    <rect x="0" y="556" width="1200" height="26" fill="#7fa58c"/>
+    <rect x="0" y="580" width="1200" height="120" fill="#e6dac4"/>
+    <line x1="0" y1="580" x2="1200" y2="580" stroke="#223a3e" stroke-width="2"/>
+    <path id="dashes" d="M0 648 H1200" stroke="#fbf6ea" stroke-width="5" stroke-dasharray="70 50" fill="none"/>
+    <g id="tufts"></g>
+
+    <!-- 海鸥 -->
+    <g id="gulls" stroke="#223a3e" stroke-width="2.5" fill="none" stroke-linecap="round">
+      <path class="gull" d="M0 0 q8 -8 16 0 q8 -8 16 0"/>
+      <path class="gull" d="M0 0 q7 -7 14 0 q7 -7 14 0"/>
+    </g>
+
+    <!-- ===== 自行车与鹈鹕 ===== -->
+    <g id="rider">
+      <!-- 远侧腿与踏板 -->
+      <g id="farSide">
+        <path id="farLeg" fill="none" stroke="#c2572b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+        <line id="farCrank" stroke="#5b6f6f" stroke-width="6" stroke-linecap="round"/>
+        <g id="farFoot">
+          <path d="M-12 -3 L-4 -9 L22 -9 L36 -1 L22 6 L-6 6 Z" fill="#c2572b" stroke="#223a3e" stroke-width="2.5" stroke-linejoin="round"/>
+          <rect x="-13" y="-3" width="26" height="6" rx="2" fill="#223a3e"/>
+        </g>
+      </g>
+
+      <!-- 车轮 -->
+      <g id="rearWheel" class="wheel"></g>
+      <g id="frontWheel" class="wheel"></g>
+
+      <!-- 车架 -->
+      <g fill="none" stroke="#2f6b66" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M585 490 L520 352"/>          <!-- 座管 -->
+        <path d="M520 352 L735 345"/>          <!-- 上管 -->
+        <path d="M585 490 L740 372"/>          <!-- 下管 -->
+        <path d="M735 345 L742 372"/>          <!-- 头管 -->
+        <path d="M742 372 L790 485"/>          <!-- 前叉 -->
+        <path d="M585 490 L400 485"/>          <!-- 后下叉 -->
+        <path d="M520 352 L400 485"/>          <!-- 座撑 -->
+        <path d="M735 345 L748 330"/>          <!-- 把立 -->
+        <path d="M748 330 q16 -6 30 4" stroke="#223a3e" stroke-width="7"/> <!-- 车把 -->
+      </g>
+
+      <!-- 链条与牙盘 -->
+      <g stroke="#223a3e" fill="none">
+        <path id="chainTop" d="M585 468 L400 475" stroke-width="3" stroke-dasharray="6 4"/>
+        <path id="chainBot" d="M585 512 L400 495" stroke-width="3" stroke-dasharray="6 4"/>
+        <circle cx="400" cy="485" r="10" stroke-width="3"/>
+        <circle cx="585" cy="490" r="22" stroke-width="3"/>
+      </g>
+
+      <!-- 车座 -->
+      <path d="M478 342 Q515 326 556 338 L552 350 L482 350 Z" fill="#223a3e"/>
+
+      <!-- 远侧翅膀 -->
+      <path d="M592 262 Q676 266 740 326 L748 336 Q680 328 606 298 Q584 286 592 262 Z" fill="#d9cbaf" stroke="#223a3e" stroke-width="3" stroke-linejoin="round"/>
+
+      <!-- 身体 / 脖子 / 头 -->
+      <g id="upper">
+        <!-- 尾羽 -->
+        <path d="M462 290 L408 252 L444 266 L420 228 L458 254 L452 220 L480 252 Z" fill="#fbf6ea" stroke="#223a3e" stroke-width="3" stroke-linejoin="round"/>
+        <!-- 脖子（先描边后填充） -->
+        <path d="M626 252 C664 222 636 190 674 164" fill="none" stroke="#223a3e" stroke-width="42" stroke-linecap="round"/>
+        <path d="M626 252 C664 222 636 190 674 164" fill="none" stroke="#fbf6ea" stroke-width="34" stroke-linecap="round"/>
+        <!-- 身体 -->
+        <ellipse cx="545" cy="295" rx="112" ry="76" transform="rotate(-8 545 295)" fill="#fbf6ea" stroke="#223a3e" stroke-width="3"/>
+        <!-- 头 -->
+        <circle cx="704" cy="150" r="31" fill="#fbf6ea" stroke="#223a3e" stroke-width="3"/>
+        <!-- 喉囊（随踏频轻晃） -->
+        <g id="pouch">
+          <path d="M730 158 Q790 236 862 178 Q796 192 730 158 Z" fill="#e86f3a" stroke="#223a3e" stroke-width="3" stroke-linejoin="round"/>
+          <path d="M748 172 Q790 206 838 182" fill="none" stroke="#223a3e" stroke-width="1.5" opacity="0.4"/>
+        </g>
+        <!-- 上喙 -->
+        <path d="M726 140 L872 166 Q880 170 870 177 L728 158 Z" fill="#f2b84b" stroke="#223a3e" stroke-width="3" stroke-linejoin="round"/>
+        <circle cx="716" cy="140" r="5" fill="#223a3e"/>
+        <circle cx="718" cy="138" r="1.6" fill="#fbf6ea"/>
+        <!-- 骑行帽 -->
+        <path d="M676 132 Q704 106 732 130 Z" fill="#2f6b66" stroke="#223a3e" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M728 128 L754 126 L752 135 Z" fill="#223a3e"/>
+        <!-- 翅膀纹理 -->
+        <path d="M520 300 q40 20 86 12 M530 322 q34 14 70 6" fill="none" stroke="#223a3e" stroke-width="2" opacity="0.35"/>
+      </g>
+
+      <!-- 近侧翅膀（握住车把） -->
+      <g id="nearWing">
+        <path d="M600 272 Q680 272 744 330 L752 340 Q684 334 612 306 Q590 292 600 272 Z" fill="#f3e9d4" stroke="#223a3e" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M640 292 q40 10 80 36 M652 284 q38 8 76 36" fill="none" stroke="#223a3e" stroke-width="1.5" opacity="0.4"/>
+      </g>
+
+      <!-- 近侧腿与踏板 -->
+      <g id="nearSide">
+        <path id="nearLeg" fill="none" stroke="#e86f3a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+        <line id="nearCrank" stroke="#223a3e" stroke-width="6" stroke-linecap="round"/>
+        <g id="nearFoot">
+          <path d="M-12 -3 L-4 -9 L22 -9 L36 -1 L22 6 L-6 6 Z" fill="#e86f3a" stroke="#223a3e" stroke-width="2.5" stroke-linejoin="round"/>
+          <rect x="-13" y="-3" width="26" height="6" rx="2" fill="#223a3e"/>
+        </g>
+      </g>
+      <circle cx="585" cy="490" r="6" fill="#223a3e"/>
+    </g>
+
+    <!-- 纸张颗粒 -->
+    <rect x="0" y="0" width="1200" height="700" filter="url(#grain)" style="mix-blend-mode:multiply" pointer-events="none"/>
+  </g>
+</svg>
+</div>
+
+<div class="bar">
+  <label>踏频
+    <input id="cadence" type="range" min="0.4" max="1.6" step="0.05" value="1" aria-label="踏频">
+  </label>
+  <button id="toggle" type="button" aria-pressed="false">停一停</button>
+  <span class="readout" id="speed">约 18 km/h</span>
+</div>
+<div id="err" aria-hidden="true"></div>
+
+<script>
+(function () {
+  var errBox = document.getElementById('err');
+  window.addEventListener('error', function (e) { errBox.textContent += 'ERR: ' + e.message + ' @' + e.lineno + '\n'; });
+
+  var svg = document.getElementById('stage');
+  var NS = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, parent) {
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+
+  // 几何参数
+  var BB = { x: 585, y: 490 }, CRANK = 44, RATIO = 1.6, WHEEL_R = 95;
+  var REAR = { x: 400, y: 485 }, FRONT = { x: 790, y: 485 };
+  var HIP_NEAR = { x: 578, y: 356 }, HIP_FAR = { x: 566, y: 358 };
+  var L1 = 96, L2 = 96;
+
+  // 生成车轮
+  function buildWheel(g) {
+    el('circle', { cx: 0, cy: 0, r: WHEEL_R, fill: 'none', stroke: '#223a3e', 'stroke-width': 11 }, g);
+    el('circle', { cx: 0, cy: 0, r: WHEEL_R - 8, fill: 'none', stroke: '#fbf6ea', 'stroke-width': 3, opacity: 0.9 }, g);
+    var spokes = el('g', { stroke: '#223a3e', 'stroke-width': 1.6, opacity: 0.75 }, g);
+    for (var i = 0; i < 14; i++) {
+      var a = i / 14 * Math.PI * 2;
+      el('line', { x1: 0, y1: 0, x2: Math.cos(a) * (WHEEL_R - 8), y2: Math.sin(a) * (WHEEL_R - 8) }, spokes);
+    }
+    el('rect', { x: -4, y: -WHEEL_R + 2, width: 8, height: 14, fill: '#e86f3a' }, g); // 气门嘴，便于看出转动
+    el('circle', { cx: 0, cy: 0, r: 9, fill: '#223a3e' }, g);
+    g.setAttribute('transform', 'translate(0 0)');
+    return g;
+  }
+  var rearWheel = document.getElementById('rearWheel'), frontWheel = document.getElementById('frontWheel');
+  buildWheel(rearWheel); buildWheel(frontWheel);
+
+  // 中景松树
+  var trees = document.getElementById('trees');
+  for (var t = 0; t < 6; t++) {
+    var x = t * 300 + 40, h = 90 + (t % 3) * 22;
+    var tr = el('g', { transform: 'translate(' + x + ' 556)' }, trees);
+    el('rect', { x: -4, y: -h * 0.55, width: 8, height: h * 0.55, fill: '#5e8f86' }, tr);
+    el('path', { d: 'M-44 -' + (h * 0.45) + ' q44 -' + h + ' 88 0 q-30 14 -44 8 q-16 8 -44 -8z', fill: '#5e8f86' }, tr);
+    el('path', { d: 'M-30 -' + (h * 0.75) + ' q30 -' + (h * 0.55) + ' 60 0 q-20 10 -30 6 q-10 6 -30 -6z', fill: '#6d9c93' }, tr);
+  }
+  // 近景草丛
+  var tufts = document.getElementById('tufts');
+  for (var s = 0; s < 8; s++) {
+    var gx = s * 200 + 30;
+    el('path', { d: 'M' + gx + ' 580 q-6 -18 -14 -24 M' + gx + ' 580 q2 -22 0 -30 M' + gx + ' 580 q8 -16 16 -22',
+      fill: 'none', stroke: '#4f7a5f', 'stroke-width': 2.5, 'stroke-linecap': 'round' }, tufts);
+  }
+
+  var nearLeg = document.getElementById('nearLeg'), farLeg = document.getElementById('farLeg');
+  var nearCrank = document.getElementById('nearCrank'), farCrank = document.getElementById('farCrank');
+  var nearFoot = document.getElementById('nearFoot'), farFoot = document.getElementById('farFoot');
+  var upper = document.getElementById('upper'), pouch = document.getElementById('pouch');
+  var clouds = document.getElementById('cloudsScroll'), hills = document.getElementById('hillsScroll');
+  var dashes = document.getElementById('dashes'), gulls = document.getElementById('gulls');
+  var sail = document.getElementById('sail');
+  var chainTop = document.getElementById('chainTop'), chainBot = document.getElementById('chainBot');
+  var gullPaths = gulls.children;
+
+  // 两段式反向运动学：髋、脚蹼位置 → 膝盖
+  function leg(hip, target) {
+    var dx = target.x - hip.x, dy = target.y - hip.y;
+    var d = Math.sqrt(dx * dx + dy * dy);
+    var max = L1 + L2 - 0.5;
+    if (d > max) { dx *= max / d; dy *= max / d; d = max; }
+    var a = (L1 * L1 - L2 * L2 + d * d) / (2 * d);
+    var h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+    var ux = dx / d, uy = dy / d;
+    var kx = hip.x + ux * a + uy * h;   // 膝盖朝前
+    var ky = hip.y + uy * a - ux * h;
+    return { kx: kx, ky: ky, fx: hip.x + dx, fy: hip.y + dy };
+  }
+  function setLeg(path, crank, foot, hip, ang, extraTilt) {
+    var px = BB.x + Math.cos(ang) * CRANK, py = BB.y + Math.sin(ang) * CRANK;
+    var r = leg(hip, { x: px, y: py - 4 });
+    path.setAttribute('d', 'M' + hip.x + ' ' + hip.y + ' L' + r.kx.toFixed(1) + ' ' + r.ky.toFixed(1) + ' L' + r.fx.toFixed(1) + ' ' + r.fy.toFixed(1));
+    crank.setAttribute('x1', BB.x); crank.setAttribute('y1', BB.y);
+    crank.setAttribute('x2', px.toFixed(1)); crank.setAttribute('y2', py.toFixed(1));
+    var tilt = 8 * Math.sin(ang) + extraTilt;
+    foot.setAttribute('transform', 'translate(' + px.toFixed(1) + ' ' + py.toFixed(1) + ') rotate(' + tilt.toFixed(1) + ')');
+  }
+  function placeWheel(g, c, rot) {
+    g.setAttribute('transform', 'translate(' + c.x + ' ' + c.y + ') rotate(' + (rot * 180 / Math.PI).toFixed(2) + ')');
+  }
+
+  // 状态
+  var crank = 0, wheel = 0, running = true, mult = 1, last = null, t = 0;
+  var BASE_OMEGA = Math.PI * 2 / 2.0;   // 默认每 2 秒一圈
+  var portrait = false;
+  try { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) running = false; } catch (e) {}
+
+  function fitView() {
+    var p = svg.clientWidth / svg.clientHeight < 0.95;
+    if (p !== portrait) {
+      portrait = p;
+      svg.setAttribute('viewBox', p ? '300 40 600 620' : '0 0 1200 700');
+    }
+  }
+  window.addEventListener('resize', fitView);
+
+  function frame(now) {
+    if (last === null) last = now;
+    var dt = Math.min(0.05, (now - last) / 1000); last = now; t += dt;
+    var omega = BASE_OMEGA * mult;
+    if (running) {
+      crank += omega * dt;
+      wheel += omega * RATIO * dt;
+    }
+    var travel = wheel * WHEEL_R;            // 车轮转过的弧长 = 地面位移
+    var bob = Math.sin(crank * 2) * 3;
+
+    // 车轮
+    placeWheel(rearWheel, REAR, wheel);
+    placeWheel(frontWheel, FRONT, wheel);
+
+    // 腿与脚蹼
+    setLeg(nearLeg, nearCrank, nearFoot, { x: HIP_NEAR.x, y: HIP_NEAR.y + bob }, crank, 0);
+    setLeg(farLeg, farCrank, farFoot, { x: HIP_FAR.x, y: HIP_FAR.y + bob }, crank + Math.PI, 0);
+
+    // 身体起伏、喉囊晃动
+    upper.setAttribute('transform', 'translate(0 ' + bob.toFixed(2) + ')');
+    document.getElementById('nearWing').setAttribute('transform', 'translate(0 ' + (bob * 0.8).toFixed(2) + ')');
+    var s = 1 + 0.07 * Math.sin(crank * 2 + 1.2);
+    pouch.setAttribute('transform', 'translate(730 158) scale(1 ' + s.toFixed(3) + ') translate(-730 -158)');
+
+    // 链条流动
+    var off = (-(crank * 22) % 10).toFixed(2);
+    chainTop.setAttribute('stroke-dashoffset', off);
+    chainBot.setAttribute('stroke-dashoffset', (-off).toFixed(2));
+
+    // 场景滚动（近快远慢）
+    dashes.setAttribute('stroke-dashoffset', (-(travel % 120)).toFixed(1));
+    tufts.setAttribute('transform', 'translate(' + (-(travel % 200)).toFixed(1) + ' 0)');
+    trees.setAttribute('transform', 'translate(' + (-(travel * 0.35 % 300)).toFixed(1) + ' 0)');
+    hills.setAttribute('transform', 'translate(' + (-(travel * 0.08 % 1200)).toFixed(1) + ' 0)');
+    clouds.setAttribute('transform', 'translate(' + (-(travel * 0.03 + t * 6) % 1200).toFixed(1) + ' 0)');
+    sail.setAttribute('transform', 'translate(' + (1300 - ((travel * 0.12 + 300) % 1500)).toFixed(1) + ' 384)');
+
+    // 海鸥
+    for (var i = 0; i < 2; i++) {
+      var gx = ((t * (26 + i * 10) + i * 500) % 1500) - 150;
+      var gy = 150 + i * 55 + Math.sin(t * 1.3 + i) * 8;
+      var flap = Math.sin(t * 7 + i * 2) * 6;
+      gullPaths[i].setAttribute('d', 'M0 0 q8 ' + (-8 + flap) + ' 16 0 q8 ' + (-8 + flap) + ' 16 0');
+      gullPaths[i].setAttribute('transform', 'translate(' + gx.toFixed(1) + ' ' + gy.toFixed(1) + ')');
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  // 控制
+  var toggle = document.getElementById('toggle'), speed = document.getElementById('speed'), cadence = document.getElementById('cadence');
+  function syncUI() {
+    toggle.textContent = running ? '停一停' : '出发';
+    toggle.setAttribute('aria-pressed', running ? 'false' : 'true');
+    speed.textContent = running ? '约 ' + Math.round(18 * mult) + ' km/h' : '停车中';
+  }
+  toggle.addEventListener('click', function () { running = !running; syncUI(); });
+  cadence.addEventListener('input', function () { mult = parseFloat(cadence.value) || 1; syncUI(); });
+  window.addEventListener('keydown', function (e) {
+    if (e.code === 'Space' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON') { e.preventDefault(); running = !running; syncUI(); }
+  });
+
+  fitView(); syncUI();
+  errBox.textContent += 'INIT OK spokes=' + rearWheel.querySelectorAll('line').length + ' trees=' + trees.children.length;
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

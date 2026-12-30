@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Pelican Club · 鹈鹕的海滨骑行</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#98e2e8;color:#122f40;overflow:hidden}main{height:100vh;height:100dvh}svg{display:block;width:100%;height:100%}header,nav,h1{display:flex;align-items:center}header{position:absolute;top:max(env(safe-area-inset-top),4vh);left:5%;right:5%;justify-content:space-between}h1{margin:0;font:bold italic clamp(22px,2.3vw,40px) Georgia,serif;letter-spacing:-.035em;gap:.36em}h1 svg{width:1.35em;height:1em}nav{gap:12px}button{border:2px solid currentColor;border-radius:50%;width:clamp(44px,3.7vw,58px);aspect-ratio:1;padding:10px;color:inherit;background:#fffbee;cursor:pointer;box-shadow:0 3px currentColor;transition:transform .16s}button:hover{background:#ffdc65;transform:rotate(-6deg)}button:active{transform:translateY(3px);box-shadow:none}button:focus-visible{outline:3px solid #d83922;outline-offset:5px}button svg{fill:currentColor}#play,.paused #pause{display:none}.paused #play{display:block}
+@media(max-aspect-ratio: 6/5){header{top:max(env(safe-area-inset-top),16px)}h1{font-size:clamp(18px,4.7vw,29px)}nav{gap:8px}}@media(max-height:450px){h1{font-size:18px}button{width:39px;padding:8px}}
+</style></head><body><main>
+<svg id="scene" viewBox="-700 0 1400 800" role="img" aria-label="系着红围巾的白鹈鹕正沿着海岸踩着红色单车，海上有帆船，路边开着小花。" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#85d9ed"/><stop offset="1" stop-color="#e8f8da"/></linearGradient>
+<linearGradient id="blue" x2="0" y2="1"><stop stop-color="#409fc4"/><stop offset="1" stop-color="#56daca"/></linearGradient>
+<path id="cloud" fill="#fffcef" d="M0 0q4-17 39-17c0-31 36-52 66-33 24-86 137-71 141 17 25-12 46-1 50 14q47 2 51 19Z"/>
+<path id="gull" d="M0 0q18-5 28 13 9-18 30-17" fill="none" stroke="#2f6170" stroke-width="4" stroke-linecap="round"/>
+<g id="sail"><path fill="#fffbe8" d="M0 0h53v-83ZM60 0h32L60-62Z"/><path fill="#f06b4a" d="M60 0h32l-8-16H60Z"/><path fill="#27617b" d="M-6 5h105L85 16H6Z"/></g>
+<pattern id="isle" width="1550" height="160" patternUnits="userSpaceOnUse"><path fill="#78c6c2" d="M0 160V56q86-47 172-5C304 103 299 3 442 61S621 137 782 160H970Q1090 148 1180 94T1380 74Q1460 96 1550 56V160"/><path fill="#429ea3" d="M0 160V98Q59 65 141 99T361 111Q420 110 536 160H1220Q1283 108 1354 113T1550 98V160"/></pattern>
+<pattern id="foam" width="391" height="103" patternUnits="userSpaceOnUse"><path d="M26 18h71m15 0h14M205 8h32M99 59h104m28 22h44m16 0h15m-23-44h61M8 90h15" stroke="#fffadf" stroke-width="4" opacity=".75" stroke-linecap="round"/><path d="M12 44h49m128 49h12m142-31h42" stroke="#208dad" stroke-width="4" opacity=".55" stroke-linecap="round"/></pattern>
+<pattern id="sand" width="420" height="117" patternUnits="userSpaceOnUse"><path d="M11 40h40m24 42h107m82-26h20m0 48h31M177 16h65m81 9h18" stroke="#e69750" stroke-width="5" stroke-linecap="round"/><path d="M241 70h76M88 30h17m95 68h22m148-48h39" stroke="#fff5be" stroke-width="5" stroke-linecap="round"/></pattern>
+<g id="flower"><path d="M0 40Q-16 12-26 17Q-24 40 0 40M0 40Q12 11 25 14Q21 37 0 40" fill="#216f63"/><path d="M0 40V0" stroke="#216f63" stroke-width="4"/><path fill="#fffde7" d="M0-6C-11-26-23-6-9-3C-32-2-15 18-6 6C-14 27 13 22 6 6C22 19 28-7 9-3C22-19 1-24 0-6"/><circle r="6" fill="#ffaf17"/></g>
+<pattern id="grass" width="570" height="150" patternUnits="userSpaceOnUse"><path fill="#7ac36a" d="M0 40Q60 16 111 35T264 38Q312 6 377 33T570 40V150H0Z"/><path fill="#359d75" d="M0 56Q46 47 72 59L60 33L96 56Q174 39 245 68L265 39L264 63Q301 50 359 54L344 27L380 56Q496 33 570 56V150H0Z"/><use href="#flower" transform="translate(120 31)"/><use href="#flower" transform="translate(162 46) scale(.68)"/><use href="#flower" transform="translate(466 20) scale(1.2)"/></pattern>
+<pattern id="meadow" width="516" height="260" patternUnits="userSpaceOnUse"><path fill="#247d65" d="M0 108Q62 58 170 105T321 107L312 70L343 99Q436 58 516 108V260H0"/><use href="#flower" transform="translate(26 60) scale(1.45)"/><use href="#flower" transform="translate(91 85) rotate(10)"/><use href="#flower" transform="translate(266 124) scale(1.9)"/><use href="#flower" transform="translate(415 46) scale(.9)"/><path fill="#165e53" d="M0 209Q156 118 300 203T516 209V260H0"/></pattern>
+<g id="wheel"><circle r="105" fill="none" stroke-width="15"/><circle r="97" stroke="#fff7df" stroke-width="5" fill="none"/><circle r="93" stroke-width="3" fill="none"/><g class="spin"><g id="spokes" stroke-width="2" opacity=".62"/><path d="M-73 43l14-8M59-35l14-8" stroke="#ff9526" stroke-width="7"/><path d="M-80-68Q-59-94-31-100M73 75l10-12" stroke="#557181" stroke-width="3"/></g><circle r="11" fill="#fff7de"/></g>
+<g id="foot"><path fill="#ffad27" d="M-13-30Q-11-11-24-6Q-28 3-12 3H45Q56 1 43-10L33-21L25-17L13-26L6-21L3-30Z"/><path d="M10-17l12 8m6-6 9 6" stroke-width="3"/><rect x="-19" y="4" width="47" height="9" rx="4" fill="#355268"/></g>
+</defs>
+<rect id="back" x="-5000" y="-2000" width="10000" height="2480" fill="url(#sky)"/>
+<g id="heaven"><circle id="sun" cx="430" cy="171" r="81" fill="#ffdb59"/><g id="clouds"></g><g id="birds"><use href="#gull"/><use href="#gull" transform="translate(-42 41) scale(.62)"/><use href="#gull" transform="translate(87 -27) scale(.7)"/></g></g>
+<rect id="hills" x="-5000" width="10000" y="320" height="160" fill="url(#isle)"/>
+<rect x="-5000" width="10000" y="480" height="155" fill="url(#blue)"/><rect id="waves" x="-5000" width="10000" y="484" height="147" fill="url(#foam)"/>
+<g id="boats"><use href="#sail" transform="translate(-521 513) scale(.82)"/><use href="#sail" transform="translate(400 532) scale(1.07)"/></g>
+<path d="M-5000 610H5000" stroke="#fffae6" stroke-width="13"/><path d="M-5000 622H5000" stroke="#eba657" stroke-width="12"/>
+<rect x="-5000" width="10000" y="628" height="1400" fill="#ffda8b"/><rect id="road" x="-5000" width="10000" y="628" height="220" fill="url(#sand)"/>
+<ellipse cy="685" rx="319" ry="15" fill="#ca7944" opacity=".49"/>
+<g stroke="#122f40" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="none">
+<g id="wheels"></g>
+<g id="far"><path stroke-width="24"/><path stroke="#f79527" stroke-width="14"/><path stroke-width="11"/><use href="#foot"/></g>
+<path d="M-172 573L-24 550L-84 386M-24 550L123 422L138 467L172 573M123 422H-71" stroke-width="19"/>
+<path d="M-172 573L-24 550L-84 386M-24 550L123 422L138 467L172 573M123 422H-71" stroke-width="9" stroke="#f34837"/>
+<path d="M-172 573L-71 422" stroke-width="12"/><path d="M-172 573L-71 422" stroke="#f34837" stroke-width="4"/>
+<path d="M-172 558L-24 520a30 30 0 0 1 0 60L-172 588a15 15 0 0 1 0-30Z" stroke-width="4"/><circle cx="-24" cy="550" r="27" fill="#fff8da"/><circle cx="-24" cy="550" r="16" fill="#365566"/>
+<path d="M123 422L108 374Q105 358 139 354H169" stroke-width="16"/><path d="M123 422L108 374Q105 358 139 354H169" stroke="#fff7e0" stroke-width="6"/><path d="M140 354h32" stroke-width="19"/>
+<path fill="#963e2b" d="M-139 370Q-149 382-127 393Q-101 406-44 383Q-33 365-56 366Z"/>
+<g id="near"><path stroke-width="25"/><path stroke="#ffb02e" stroke-width="15"/><path stroke-width="12"/><use href="#foot"/></g>
+<g id="body">
+<path fill="#17394d" d="M-166 346Q-269 331-283 260L-240 273L-252 245L-156 281Z"/>
+<path fill="#fffdf1" d="M-241 262C-217 336-172 382-83 385Q-54 404-27 380C34 377 73 338 54 285Q22 216 56 188L-28 145Q-67 178-69 238C-129 263-183 227-241 262Z"/>
+<path fill="#c3e1df" stroke="none" d="M-217 290Q-163 361-74 352Q16 354 44 267C80 353 29 371-30 377Q-54 400-83 382Q-179 380-217 290"/>
+<path fill="#ef4030" id="scarf" d="M-49 227Q-129 160-247 185L-210 207L-231 228Q-154 196-49 246Z"/>
+<path fill="#ff523a" d="M-78 213Q-26 244 38 207L46 237Q-21 276-84 242Z"/>
+<path fill="#fffdf1" d="M-158 276C-185 325-118 359-37 348Q29 342 86 363C118 376 159 365 147 347Q143 341 130 342Q141 333 127 326C59 316 37 289-36 277Q-93 242-129 264"/>
+<path d="M-121 301q15 21 35 5 11 16 29 6M130 342l-16-1m27 15-19-3" stroke-width="4"/>
+<path fill="#fffdf1" d="M-55 190Q-88 164-67 110C-48 57 49 55 79 117Q100 174 49 199Q16 228-17 207"/>
+<path fill="#ff9630" d="M33 161C42 276 143 293 218 247Q263 219 298 202L84 142Z"/>
+<path d="M66 200Q99 261 168 247" stroke="#ffd276" stroke-width="9"/>
+<path fill="#ffcf47" d="M36 163Q45 130 81 131C139 133 274 164 301 191Q315 209 288 219L287 206Q132 184 36 163Z"/>
+<path d="M97 146Q171 156 209 169" stroke="#fff09d" stroke-width="6"/><path d="M71 144l9 1"/>
+<ellipse cx="14" cy="137" rx="21" ry="25" fill="white"/><g id="eye"><ellipse cx="21" cy="138" rx="10" ry="15" fill="#122f40"/><circle cx="24" cy="132" r="4" stroke="none" fill="white"/></g>
+<ellipse cx="-21" cy="165" rx="16" ry="8" fill="#ffb494" stroke="none"/>
+<g transform="rotate(-9 -24 102)"><path fill="#197abe" d="M-88 113C-94 33 23 23 38 98Z"/><path d="M-33 52Q-9 60-11 100"/><circle cx="-32" cy="50" r="6" fill="#ff4c32"/><path fill="#2d99dd" d="M-89 109Q4 86 88 98Q92 110 33 114Q-15 108-87 121Z"/><path d="M-61 78l-6 14m20-17-6 14" stroke="#fffcea" stroke-width="6"/></g>
+</g>
+<g id="ding" opacity="0" stroke-width="6"><path d="M197 323l12-19m3 32 26-7m-25 25 21 10"/></g>
+</g>
+<rect id="verge" x="-5000" width="10000" height="150" fill="url(#grass)" transform="translate(0 727)"/><rect id="green" x="-5000" y="837" width="10000" height="1300" fill="#359d75"/><rect id="field" x="-5000" width="10000" height="260" fill="url(#meadow)" transform="translate(0 845)"/><rect x="-5000" width="10000" y="1104" height="1100" fill="#165e53"/>
+</svg></main>
+<header><h1><svg viewBox="0 0 42 30" aria-hidden="true"><path d="M2 13q6 6 13 0t13 0 12 0M2 22q6 6 13 0t13 0 12 0" fill="none" stroke="currentColor" stroke-width="4"/><path d="M11 9a10 10 0 0 1 20 0Q22 1 11 9" fill="currentColor"/></svg>Pelican Club</h1><nav><button id="bell" aria-label="按车铃" title="按车铃"><svg viewBox="0 0 24 24"><path d="M3 17q2-2 2-6a7 7 0 0 1 14 0q0 4 2 6Z M10 20q2 3 4 0M12 2v2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg></button><button id="toggle" aria-label="暂停骑行"><svg viewBox="0 0 24 24"><path id="pause" d="M5 4h5v16H5zm9 0h5v16h-5z"/><path id="play" d="M6 3l15 9-15 9Z"/></svg></button></nav></header>
+<script>
+const $=id=>document.getElementById(id), tr=(id,v)=>$(id).setAttribute('transform',v), move=(id,x,y=0)=>tr(id,`translate(${x} ${y})`);
+$('spokes').innerHTML=Array.from({length:12},(_,i)=>`<path transform="rotate(${15*i})" d="M0-92V92"/>`).join('');
+$('wheels').innerHTML=[-172,172].map(x=>`<g transform="translate(${x} 573)">${$('wheel').innerHTML}</g>`).join('');
+const hubs=document.querySelectorAll('#wheels .spin');
+let w,h,topY;
+function layout(){const box=$('scene').getBoundingClientRect();h=Math.max(800,box.height/box.width*705); w=h*box.width/box.height; topY=(800-h)*.65;$('scene').setAttribute('viewBox',`${-w/2} ${topY} ${w} ${h}`);
+$('back').setAttribute('y',topY);$('back').setAttribute('height',480-topY);move('heaven',0,topY*.68);$('sun').setAttribute('cx',Math.min(w*.33,600));move('birds',-w*.34,157);
+$('clouds').innerHTML=Array.from({length:15},(_,i)=>`<use href="#cloud" transform="translate(${(i-7)*608+280} ${i%2?294:264}) scale(${i%2?.66:1.05})"/>`).join('');
+$('boats').setAttribute('transform',`translate(0 515) scale(${Math.min(1,w/1120)}) translate(0 -515)`)}
+layout();addEventListener('resize',layout);
+let paused=matchMedia('(prefers-reduced-motion:reduce)').matches,t=.13,last=0,ring=-10000,audio;
+function state(){const b=$('toggle');b.classList.toggle('paused',paused);b.title=paused?'继续骑行':'暂停骑行';b.setAttribute('aria-label',b.title)}state();$('toggle').onclick=()=>{paused=!paused;state()};
+$('bell').onclick=()=>{ring=performance.now();audio??=new AudioContext();audio.resume();for(const [delay,f] of [[0,1540],[.11,2010]]){const o=audio.createOscillator(),g=audio.createGain(),start=audio.currentTime+delay;o.frequency.value=f;g.gain.setValueAtTime(.08,start);g.gain.exponentialRampToValueAtTime(.0001,start+.84);o.connect(g).connect(audio.destination);o.start(start);o.stop(start+.86)}};
+function leg(id,a){const [outline,inside,arm,foot]=$(id).children,x=-24+56*Math.cos(a),y=550+56*Math.sin(a),hip=id==='near'?-55:-78,kneeX=x+36+27*Math.cos(a),kneeY=(y+323)/2;
+for(const p of [outline,inside])p.setAttribute('d',`M${hip} 365L${kneeX} ${kneeY}L${x-6} ${y-19}`);arm.setAttribute('d',`M-24 550L${x} ${y}`);foot.setAttribute('transform',`translate(${x} ${y-7}) rotate(${9*Math.cos(a)})`)}
+function render(now){if(!paused)t+=Math.min(.05,(now-last)/1000);const a=t*4.3,d=a*112.5*1.42;
+if(!paused||!last){leg('near',a);leg('far',a+Math.PI);for(const hub of hubs)hub.setAttribute('transform',`rotate(${a*1.42*180/Math.PI})`);
+move('body',0,4*Math.sin(2*a));tr('scarf',`rotate(${5*Math.sin(2*a)} -58 231)`);move('road',-d%420);move('waves',-d*.06%391);move('hills',-d*.016%1550);move('clouds',-d*.012%1216);move('verge',-d*1.15%570,727);move('field',-d*1.32%516,845);}
+const q=(now-ring)/600;$('ding').setAttribute('opacity',Math.max(0,1-q));tr('ding',`translate(${Math.min(q,1)*16} 0)`);last=now;requestAnimationFrame(render)}requestAnimationFrame(render);
+</script></body></html>

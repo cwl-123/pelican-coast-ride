@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>鹈鹕骑车 · 五款网页盲测</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:#fffdf5;color:#123738;font:15px/1.4 system-ui,sans-serif}
+header,nav,.actions,h1{display:flex;align-items:center;gap:8px}
+header{justify-content:space-between;padding:12px 2vw;border-bottom:1px solid #15353630}
+h1{margin:0;font-size:19px;white-space:nowrap}svg{width:42px;height:34px}
+button,a{font:inherit;font-weight:650;color:inherit;cursor:pointer;border:0;background:none;border-radius:9px;padding:0 14px;min-height:42px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;white-space:nowrap}
+button:hover,a:hover{background:#12373810}
+:focus-visible{outline:3px solid #d55320;outline-offset:2px}
+nav{gap:4px}
+nav button{font:bold 17px ui-monospace,monospace;position:relative}
+[aria-current=true],.primary{background:#123738;color:white}
+[aria-current=true]:hover,.primary:hover{background:#205657}
+.chosen::after{content:'♥';position:absolute;right:1px;top:-5px;color:#e94e24;font:16px system-ui;text-shadow:0 1px white}
+#pick{border:1px solid #b5c3bb}#pick[aria-pressed=true]{background:#ffe8d7;color:#992d0b;border-color:#ffa77e}
+#reveal:disabled{background:#e7ebe6;color:#586965;cursor:not-allowed}
+iframe{width:100%;flex:1;min-height:0;border:none}
+dialog{padding:24px;border:none;border-radius:18px;width:min(390px,94vw);background:#fffdf5;color:inherit}
+dialog::backdrop{background:#072526ab}
+h2{margin:0 0 18px;font-size:22px}dialog button{width:100%}
+#results{margin-bottom:16px}#results button{justify-content:flex-start;gap:16px;min-height:48px}
+#results b{font:16px monospace}#results .winner{background:#ffe8d7;color:#992d0b}
+@media(max-width:900px){header{display:grid;grid-template-columns:auto 1fr;padding:8px 12px;gap:6px}h1{font-size:16px;gap:4px}svg{width:32px}.actions{justify-self:end;gap:5px}button,a{padding:0 10px;font-size:14px}nav{grid-row:2;grid-column:1/-1;justify-content:center}nav button{flex:1;max-width:80px}}
+@media(max-width:399px){svg{display:none}header{padding:6px 8px}button,a{padding:0 7px}h1{font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+<h1><svg viewBox="0 0 52 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><circle cx="11" cy="28" r="9"/><circle cx="41" cy="28" r="9"/><path d="M11 28l9-15h16L25 28H11m14 0L17 7h-5m29 21L33 4h9"/><circle cx="25" cy="28" r="4" fill="#ff743b" stroke="none"/></svg>鹈鹕骑车盲测</h1>
+<nav aria-label="切换作品"></nav>
+<div class="actions"><button id="pick" aria-pressed="false">♡ 选这款</button><button class="primary" id="reveal" disabled>揭晓模型</button><a id="open" target="_blank" rel="noopener" aria-label="新窗口查看当前原作" title="单独打开原作">↗</a></div>
+</header>
+<iframe title="骑行作品" allowfullscreen></iframe>
+<dialog aria-labelledby="headline"><h2 id="headline"></h2><div id="results"></div><button class="primary" id="back">返回看作品</button></dialog>
+<script>
+const works=[['b','GLM-5.4'],['c','GPT-6.3 Astra'],['d','Kimi K3.1 Pro'],['e','DeepSeek V4.1 Flash'],['f','Kimi K3.2 Flash']];
+const get=s=>document.querySelector(s), nav=get('nav'), view=get('iframe'), pick=get('#pick'), reveal=get('#reveal'), dialog=get('dialog');
+let current=-1, favorite=-1;
+const number=i=>String(i+1).padStart(2,'0');
+const tabs=works.map((_,i)=>{
+  const tab=document.createElement('button');
+  tab.textContent=number(i);
+  tab.onclick=()=>show(i);
+  nav.append(tab);
+  return tab;
+});
+function update(){
+  tabs.forEach((tab,i)=>{
+    tab.setAttribute('aria-current',i===current);
+    tab.classList.toggle('chosen',i===favorite);
+    tab.setAttribute('aria-label',`作品 ${number(i)}${i===favorite?'，我的选择':''}`);
+  });
+  pick.setAttribute('aria-pressed',current===favorite);
+  pick.textContent=current===favorite?'♥ 已选中':'♡ 选这款';
+  reveal.disabled=favorite<0;
+}
+function show(i){
+  if(current===i)return;
+  current=i;
+  view.title=`骑行作品 ${number(i)}`;
+  view.src=get('#open').href=`./${works[i][0]}/`;
+  update();
+}
+pick.onclick=()=>{favorite=favorite===current?-1:current;update()};
+reveal.onclick=()=>{
+  get('#headline').textContent=`你选了 ${number(favorite)} 号作品`;
+  const results=get('#results');
+  results.replaceChildren();
+  works.forEach(([,model],i)=>{
+    const row=document.createElement('button');
+    const code=document.createElement('b');
+    code.textContent=number(i);
+    row.append(code,model);
+    if(i===favorite){row.className='winner';row.append(' ♥')}
+    row.onclick=()=>{dialog.close();show(i)};
+    results.append(row);
+  });
+  dialog.showModal();
+};
+get('#back').onclick=()=>dialog.close();
+show(0);
+</script>
+</body>
+</html>
